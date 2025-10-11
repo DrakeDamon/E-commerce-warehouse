@@ -63,10 +63,10 @@ jobs:
           cd dbt_project
           dbt deps --profiles-dir ~/.dbt
 
-      - name: Run dbt build (modified models only)
+      - name: Run dbt build (all models for PR)
         run: |
           cd dbt_project
-          dbt build --profiles-dir ~/.dbt --select state:modified+ --defer --state ./target
+          dbt build --profiles-dir ~/.dbt
 
       - name: Upload dbt artifacts
         uses: actions/upload-artifact@v4
