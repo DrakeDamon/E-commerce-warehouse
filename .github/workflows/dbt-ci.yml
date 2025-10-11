@@ -1,0 +1,208 @@
+name: dbt CI Pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Install dbt
+        run: |
+          pip install --upgrade pip
+          pip install dbt-core==1.10.2 dbt-bigquery==1.10.2
+
+      - name: Prepare dbt profiles
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          recloud_ecom:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: oauth
+                project: ${{ secrets.GCP_PROJECT }}
+                dataset: silver_ds_silver_ds
+                threads: 4
+                timeout_seconds: 300
+                location: US
+                job_execution_timeout_seconds: 300
+          EOF
+
+      - name: Install dbt dependencies
+        run: |
+          cd dbt_project
+          dbt deps --profiles-dir ~/.dbt
+
+      - name: Run dbt build (modified models only)
+        run: |
+          cd dbt_project
+          dbt build --profiles-dir ~/.dbt --select state:modified+ --defer --state ./target
+
+      - name: Upload dbt artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: dbt-artifacts-pr
+          path: dbt_project/target/
+
+  full-pipeline:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Install dbt
+        run: |
+          pip install --upgrade pip
+          pip install dbt-core==1.10.2 dbt-bigquery==1.10.2
+
+      - name: Prepare dbt profiles
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          recloud_ecom:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: oauth
+                project: ${{ secrets.GCP_PROJECT }}
+                dataset: silver_ds_silver_ds
+                threads: 4
+                timeout_seconds: 300
+                location: US
+                job_execution_timeout_seconds: 300
+          EOF
+
+      - name: Install dbt dependencies
+        run: |
+          cd dbt_project
+          dbt deps --profiles-dir ~/.dbt
+
+      - name: Run full dbt pipeline
+        run: |
+          cd dbt_project
+          dbt build --profiles-dir ~/.dbt
+
+      - name: Generate dbt docs
+        run: |
+          cd dbt_project
+          dbt docs generate --profiles-dir ~/.dbt
+
+      - name: Upload dbt artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: dbt-artifacts-main
+          path: dbt_project/target/
+
+  manual-run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Install dbt
+        run: |
+          pip install --upgrade pip
+          pip install dbt-core==1.10.2 dbt-bigquery==1.10.2
+
+      - name: Prepare dbt profiles
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          recloud_ecom:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: oauth
+                project: ${{ secrets.GCP_PROJECT }}
+                dataset: silver_ds_silver_ds
+                threads: 4
+                timeout_seconds: 300
+                location: US
+                job_execution_timeout_seconds: 300
+          EOF
+
+      - name: Install dbt dependencies
+        run: |
+          cd dbt_project
+          dbt deps --profiles-dir ~/.dbt
+
+      - name: Test dbt connection
+        run: |
+          cd dbt_project
+          dbt debug --profiles-dir ~/.dbt
+
+      - name: Run dbt pipeline
+        run: |
+          cd dbt_project
+          dbt build --profiles-dir ~/.dbt
+
+      - name: Upload dbt artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: dbt-artifacts-manual
+          path: dbt_project/target/
