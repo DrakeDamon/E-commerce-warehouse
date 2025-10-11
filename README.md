@@ -264,6 +264,8 @@ row_number() over (
 - **Incremental Models**: Only process changed data using MERGE strategy
 - **Comprehensive Testing**: 19 tests covering uniqueness, referential integrity, and data quality
 - **Audit Trail**: Complete transparency with qa_issues table (17,996 records)
+- **CI/CD Pipeline**: GitHub Actions with Workload Identity Federation for secure automation
+- **Automated Validation**: PR checks with full dbt build and test execution
 - **Version Control**: Feature branch workflow with conventional commits
 
 ---
@@ -396,12 +398,46 @@ dbt debug --profiles-dir ~/.dbt    # Test BigQuery connection
 
 ---
 
+## 🔄 **CI/CD Pipeline**
+
+### **Enterprise-Grade Automation**
+
+#### **GitHub Actions Workflows**
+- **🧪 Smoke Test** (`test-auth.yml`): Validates GitHub Actions → GCP authentication via Workload Identity
+- **🏗️ dbt CI Pipeline** (`dbt-ci.yml`): Automated PR checks, main branch deployment, and manual triggers
+- **🔒 Security**: No service account keys stored - uses Workload Identity Federation
+
+#### **Automated Validation Process**
+```yaml
+# Pull Request Workflow Execution
+✅ Authenticate to GCP using OIDC
+✅ Install dbt Core v1.10.2 and dependencies
+✅ Run full dbt build (all models + tests)  
+✅ Execute 19 comprehensive data quality tests
+✅ Upload artifacts for debugging and review
+```
+
+#### **Pipeline Features**
+- **Multi-stage Jobs**: PR checks, production deployment, manual execution
+- **Comprehensive Testing**: All 19 data quality tests run automatically on every PR
+- **Artifact Management**: dbt logs and documentation uploaded for review
+- **Secure Authentication**: Workload Identity Federation eliminates service account key management
+- **Repository-Specific**: Authentication restricted to this specific repository
+
+#### **Workflow Triggers**
+- **Pull Requests**: Full validation pipeline with dbt build and test
+- **Main Branch**: Production deployment with documentation generation
+- **Manual Dispatch**: On-demand execution for debugging and testing
+
+---
+
 ## 🌟 **Professional Portfolio Value**
 
 ### **Demonstrates Expertise In:**
 
 - **Modern Data Stack**: dbt, BigQuery, cloud-native architecture
-- **Data Engineering**: ETL/ELT, data quality, testing, CI/CD
+- **DevOps & CI/CD**: GitHub Actions, Workload Identity Federation, automated testing
+- **Data Engineering**: ETL/ELT, data quality, testing, production deployment
 - **SQL Mastery**: Advanced transformations, window functions, CTEs
 - **Problem Solving**: Real-world data quality challenges and solutions
 - **Documentation**: Auto-generated docs, architectural diagrams, technical writing

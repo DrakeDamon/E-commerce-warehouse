@@ -21,10 +21,11 @@ This is a **Cloud-Native Data Warehouse** implementing the **Medallion Architect
 ### Modern Data Stack
 - **Transformation**: dbt (Data Build Tool) v1.10.2
 - **Warehouse**: Google BigQuery (serverless, auto-scaling)
-- **Orchestration**: dbt run/test commands via CI/CD
+- **CI/CD**: GitHub Actions with Workload Identity Federation
+- **Orchestration**: Automated dbt run/test via GitHub Actions
 - **Documentation**: Auto-generated dbt docs with lineage
 - **Testing**: 19 comprehensive data quality tests
-- **Version Control**: Git with feature branch workflow
+- **Version Control**: Git with feature branch workflow and automated PR checks
 
 ## dbt Commands (Current Workflow)
 
@@ -190,11 +191,75 @@ row_number() over (
 
 ## CI/CD & Development
 
+### GitHub Actions Pipeline
+- **Workload Identity Federation**: Secure authentication without service account keys
+- **Multi-stage Pipeline**: PR checks, main branch deployment, manual triggers
+- **Automated Testing**: Full dbt build and 19 comprehensive data quality tests
+- **Artifact Management**: dbt logs and documentation uploaded for debugging
+
+#### CI/CD Workflows
+
+**1. Smoke Test (`test-auth.yml`)**
+```yaml
+# Verifies GitHub Actions → GCP authentication
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  auth:
+    - Authenticate to GCP using OIDC
+    - Verify service account impersonation
+```
+
+**2. dbt CI Pipeline (`dbt-ci.yml`)**
+```yaml
+# Full data pipeline automation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-check:    # Runs on pull requests
+    - Full dbt build and test execution
+    - Validates all 19 data quality tests
+    - Uploads artifacts for review
+  
+  full-pipeline: # Runs on main branch pushes  
+    - Complete dbt pipeline execution
+    - Documentation generation
+    - Production deployment
+  
+  manual-run:   # Workflow dispatch trigger
+    - On-demand pipeline execution
+    - Debug connection and authentication
+```
+
+#### Authentication Setup
+- **Workload Identity Pool**: `github-pool` 
+- **OIDC Provider**: `github-provider`
+- **Service Account**: `dbt-runner@recloud-ecom-dwh.iam.gserviceaccount.com`
+- **Repository Restriction**: `DrakeDamon/E-commerce-warehouse`
+
+#### GitHub Secrets Required
+The following secrets must be configured in repository settings (`Settings → Secrets → Actions`):
+
+```bash
+# Required GitHub Repository Secrets
+GCP_PROJECT = <your-gcp-project-id>
+GCP_SA_EMAIL = <your-service-account-email>
+GCP_WORKLOAD_IDENTITY_PROVIDER = <your-workload-identity-provider-resource-name>
+```
+
+**Security Note**: Actual secret values are configured in the repository settings and never committed to version control.
+
 ### Git Workflow
-- **Feature Branches**: Small, focused changes
-- **Conventional Commits**: `fix(silver):`, `feat(qa):`, `test(dbt):`
-- **Pull Requests**: Automated testing and review
-- **Main Branch**: Production-ready code only
+- **Feature Branches**: Small, focused changes with automated CI checks
+- **Conventional Commits**: `fix(silver):`, `feat(qa):`, `test(dbt):`, `ci(actions):`
+- **Pull Requests**: Automated dbt testing and validation before merge
+- **Main Branch**: Production-ready code with full pipeline execution
 
 ### Testing Strategy
 - **Unit Tests**: Individual model validation
