@@ -1,5 +1,5 @@
 name: Test GCP OIDC Auth
-on: [push, pull_request, workflow_dispatch]
+on: [pull_request, workflow_dispatch]
 permissions:
   id-token: write
   contents: read
