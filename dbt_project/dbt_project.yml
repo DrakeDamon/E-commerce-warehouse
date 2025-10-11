@@ -4,7 +4,7 @@ config-version: 2
 
 profile: 'recloud_ecom'
 
-source-paths: ["models"]
+model-paths: ["models"]
 target-path: "target"
 clean-targets:
   - "target"
@@ -13,8 +13,6 @@ clean-targets:
 models:
   recloud_ecom:
     +materialized: view
-    bronze:
-      +materialized: view
     silver:
       +materialized: table
     gold:
