@@ -53,9 +53,8 @@ jobs:
                 project: ${{ secrets.GCP_PROJECT }}
                 dataset: silver_ds_silver_ds
                 threads: 4
-                timeout_seconds: 300
-                location: US
                 job_execution_timeout_seconds: 300
+                location: US
           EOF
 
       - name: Install dbt dependencies
@@ -114,9 +113,8 @@ jobs:
                 project: ${{ secrets.GCP_PROJECT }}
                 dataset: silver_ds_silver_ds
                 threads: 4
-                timeout_seconds: 300
-                location: US
                 job_execution_timeout_seconds: 300
+                location: US
           EOF
 
       - name: Install dbt dependencies
@@ -180,9 +178,8 @@ jobs:
                 project: ${{ secrets.GCP_PROJECT }}
                 dataset: silver_ds_silver_ds
                 threads: 4
-                timeout_seconds: 300
-                location: US
                 job_execution_timeout_seconds: 300
+                location: US
           EOF
 
       - name: Install dbt dependencies
