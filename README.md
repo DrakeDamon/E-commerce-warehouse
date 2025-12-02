@@ -1,3 +1,9 @@
+# 🛒 E-Commerce Data Warehouse
+> Client: DevSoft
+> Role:** ETL Developer (Apprenticeship)
+> Dates: 2022 - 2023
+
+
 ## 🎯 **Project Status: PRODUCTION READY** ✅
 
 A **cloud-native data warehouse** showcasing modern data engineering practices with the **Medallion Architecture** on **Google Cloud Platform**. This project demonstrates enterprise-grade data quality engineering, automated testing, and production-ready analytics infrastructure.
